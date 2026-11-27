@@ -451,6 +451,90 @@ var SHOP_GROUPS = ['Sayur', 'Daging', 'Bumbu', 'Lainnya', 'Tambahan']
 var PRICE_PER_ITEM = { Daging: 45000, Sayur: 8000, Bumbu: 3000, Lainnya: 12000, Tambahan: 5000 }
 var AVATAR_COLORS = ['#D9531E', '#6B8E4E', '#B8430F', '#A07A1F', '#5A6F8E']
 
+/* Revisi: satu waktu makan dapat berisi beberapa hidangan.
+   Menu utama tetap memakai kunci lama "Hari-Waktu" agar Beranda & Detail tidak berubah;
+   hidangan lain memakai kunci "Hari-Waktu-Jenis", mis. "Senin-Sarapan-Minuman". */
+var COURSES = [
+  { id: 'Utama', label: 'Menu Utama', icon: 'utensils', cats: ['Sarapan', 'Makan Siang', 'Makan Malam', 'Hari Raya'] },
+  { id: 'Camilan', label: 'Camilan', icon: 'cookie', cats: ['Camilan'] },
+  { id: 'Minuman', label: 'Minuman', icon: 'cup-soda', cats: ['Minuman'] },
+  { id: 'Penutup', label: 'Penutup', icon: 'ice-cream-cone', cats: ['Penutup', 'Hidangan Penutup', 'Camilan'] },
+]
+
+/* Revisi: harga pasar riil per satuan dasar (Rp per kg / liter / butir / ikat / lembar / buah).
+   - each : berat/volume (gram atau ml) untuk 1 satuan resep, mis. 1 siung bawang merah ≈ 5 gram
+   - min  : pembelian minimum / ukuran kemasan dalam satuan dasar (dibulatkan ke atas) */
+var PRICE_SOURCE = 'Acuan harga eceran rata-rata pasar tradisional 2025 (Panel Harga Pangan Bapanas & PIHPS Bank Indonesia)'
+var MARKET_PRICES = [
+  /* Daging */
+  { keys: ['daging sapi', 'daging cincang', 'daging giling'], price: 135000, per: 'kg' },
+  { keys: ['tulang sumsum', 'tulang sapi'], price: 65000, per: 'kg' },
+  { keys: ['bakso'], price: 80000, per: 'kg', each: { buah: 15 } },
+  { keys: ['ayam kampung'], price: 85000, per: 'kg', each: { ekor: 1000, potong: 120 } },
+  { keys: ['dada ayam', 'fillet ayam'], price: 55000, per: 'kg' },
+  { keys: ['ayam'], price: 38000, per: 'kg', each: { ekor: 1200, potong: 100 } },
+  /* Sayur & buah */
+  { keys: ['bawang merah'], price: 40000, per: 'kg', each: { siung: 5, buah: 5 }, min: 0.1 },
+  { keys: ['bawang putih'], price: 38000, per: 'kg', each: { siung: 4, buah: 4 }, min: 0.1 },
+  { keys: ['bawang bombay'], price: 30000, per: 'kg', each: { buah: 150 } },
+  { keys: ['cabai rawit'], price: 50000, per: 'kg', each: { buah: 2 }, min: 0.1 },
+  { keys: ['cabai merah keriting'], price: 42000, per: 'kg', each: { buah: 5 }, min: 0.1 },
+  { keys: ['cabai'], price: 40000, per: 'kg', each: { buah: 10 }, min: 0.1 },
+  { keys: ['daun bawang'], price: 25000, per: 'kg', each: { batang: 15, ikat: 100 }, min: 0.1 },
+  { keys: ['daun seledri', 'seledri'], price: 40000, per: 'kg', each: { batang: 8, ikat: 50 }, min: 0.05 },
+  { keys: ['kangkung'], price: 4000, per: 'ikat', each: 250 },
+  { keys: ['sawi'], price: 5000, per: 'ikat', each: 250 },
+  { keys: ['tauge'], price: 12000, per: 'kg', min: 0.25 },
+  { keys: ['kol', 'kubis'], price: 10000, per: 'kg', each: { buah: 1000 } },
+  { keys: ['wortel'], price: 14000, per: 'kg', each: { buah: 100 } },
+  { keys: ['kentang'], price: 18000, per: 'kg', each: { buah: 150 } },
+  { keys: ['buncis'], price: 16000, per: 'kg', min: 0.25 },
+  { keys: ['ubi'], price: 12000, per: 'kg', each: { buah: 200 } },
+  { keys: ['pisang'], price: 2000, per: 'buah', each: 120 },
+  { keys: ['jeruk limau', 'jeruk nipis'], price: 25000, per: 'kg', each: { buah: 25 }, min: 0.1 },
+  { keys: ['jeruk'], price: 28000, per: 'kg', each: { buah: 120 } },
+  /* Bumbu */
+  { keys: ['kunyit'], price: 20000, per: 'kg', each: { cm: 5 }, min: 0.1 },
+  { keys: ['lengkuas'], price: 18000, per: 'kg', each: { cm: 5, batang: 50 }, min: 0.1 },
+  { keys: ['jahe'], price: 30000, per: 'kg', each: { cm: 5 }, min: 0.1 },
+  { keys: ['serai', 'sereh'], price: 15000, per: 'kg', each: { batang: 25 }, min: 0.1 },
+  { keys: ['kemiri'], price: 55000, per: 'kg', each: { butir: 3 }, min: 0.1 },
+  { keys: ['ketumbar'], price: 133000, per: 'kg', each: { sdm: 6, sdt: 2 }, min: 0.015 },
+  { keys: ['bumbu kari', 'kari'], price: 150000, per: 'kg', each: { sdm: 6, sdt: 2 }, min: 0.02 },
+  { keys: ['daun salam'], price: 200, per: 'lembar', min: 10 },
+  { keys: ['daun pandan', 'pandan'], price: 400, per: 'lembar', min: 5 },
+  { keys: ['daun jeruk'], price: 150, per: 'lembar', min: 10 },
+  { keys: ['gula aren cair'], price: 60000, per: 'liter', min: 0.25 },
+  { keys: ['gula merah', 'gula aren', 'gula jawa'], price: 30000, per: 'kg', min: 0.25 },
+  { keys: ['gula'], price: 18000, per: 'kg', each: { sdm: 12, sdt: 4 }, min: 0.25 },
+  { keys: ['garam'], price: 10000, per: 'kg', each: { sdm: 15, sdt: 5 }, min: 0.25 },
+  { keys: ['kecap'], price: 45000, per: 'liter', min: 0.22 },
+  { keys: ['saus tiram'], price: 70000, per: 'liter', min: 0.133 },
+  { keys: ['terasi'], price: 80000, per: 'kg', min: 0.025 },
+  /* Bahan pokok & lainnya */
+  { keys: ['tepung beras'], price: 14000, per: 'kg', each: { sdm: 8, sdt: 3 }, min: 0.5 },
+  { keys: ['tepung terigu', 'terigu'], price: 12500, per: 'kg', each: { sdm: 8, sdt: 3 }, min: 0.25 },
+  { keys: ['beras'], price: 14000, per: 'kg', min: 1 },
+  { keys: ['nasi'], price: 14000, per: 'kg', each: { piring: 100 }, min: 1 },
+  { keys: ['telur'], price: 29000, per: 'kg', each: { butir: 62, buah: 62 } },
+  { keys: ['tempe'], price: 16000, per: 'kg', each: { potong: 50, buah: 300 }, min: 0.3 },
+  { keys: ['tahu'], price: 20000, per: 'kg', each: { buah: 50, potong: 50 } },
+  { keys: ['santan'], price: 25000, per: 'liter', min: 0.25 },
+  { keys: ['susu'], price: 20000, per: 'liter', min: 1 },
+  { keys: ['mentega', 'margarin'], price: 50000, per: 'kg', each: { sdm: 13, sdt: 5 }, min: 0.2 },
+  { keys: ['minyak'], price: 18000, per: 'liter', min: 1 },
+  { keys: ['soun'], price: 40000, per: 'kg', min: 0.1 },
+  { keys: ['bihun'], price: 35000, per: 'kg', min: 0.175 },
+  { keys: ['mie', 'mi'], price: 40000, per: 'kg', min: 0.2 },
+  { keys: ['kulit lumpia'], price: 600, per: 'lembar', min: 20 },
+  { keys: ['kacang tanah'], price: 35000, per: 'kg', min: 0.25 },
+  { keys: ['kopi'], price: 91000, per: 'kg', each: { sdm: 7, sdt: 2.5 }, min: 0.165 },
+  { keys: ['teh'], price: 125000, per: 'kg', each: { sdm: 4, sdt: 1.5 }, min: 0.04 },
+  { keys: ['es batu'], price: 2000, per: 'kg', min: 1 },
+  { keys: ['air'], price: 300, per: 'liter' },
+]
+var UNIT_AMOUNT = { gram: 1, kg: 1000, ml: 1, liter: 1000, sdm: 15, sdt: 5 }
+
 
 /* =========================================================
    5.3 PENYIMPANAN DATA (LOCAL STORAGE & SESSION STORAGE)
@@ -1456,7 +1540,14 @@ on('#recipe-form', 'submit', async function (e) {
 /* =========================================================
    5.12 HALAMAN MENU MINGGUAN
    ========================================================= */
-var planner = { week: 0, day: todayName(), pickKey: null }
+var planner = { week: 0, day: todayName(), pickKey: null, pickCourse: null, pickLabel: '' }
+
+function planKey(day, slot, courseId) {
+  return courseId === COURSES[0].id ? day + '-' + slot : day + '-' + slot + '-' + courseId
+}
+function mealRecipes(day, slot) {
+  return COURSES.map(function (c) { return findRecipe(store.data.plan[planKey(day, slot, c.id)]) }).filter(Boolean)
+}
 
 function weekStart(offset) {
   var monday = new Date()
@@ -1471,8 +1562,16 @@ pageRenderers.menu = function () {
   var short = function (d) { return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) }
   $('#week-label').textContent = (planner.week === 0 ? 'Minggu ini · ' : '') + short(monday) + ' – ' + short(sunday) + ' ' + sunday.getFullYear()
 
-  var filled = Object.keys(store.data.plan).filter(function (k) { return findRecipe(store.data.plan[k]) }).length
-  $('#plan-count').textContent = filled + ' dari 21 waktu makan sudah terisi'
+  var filled = 0
+  var dishes = 0
+  DAYS.forEach(function (day) {
+    SLOTS.forEach(function (slot) {
+      var count = mealRecipes(day, slot).length
+      if (count) filled += 1
+      dishes += count
+    })
+  })
+  $('#plan-count').textContent = filled + ' dari 21 waktu makan sudah terisi · ' + dishes + ' hidangan'
   $('#plan-progress').style.width = (filled / 21) * 100 + '%'
 
   var grid = $('#week-grid')
@@ -1513,20 +1612,40 @@ pageRenderers.menu = function () {
 }
 
 function slotCell(day, slot) {
-  var key = day + '-' + slot
-  var recipe = findRecipe(store.data.plan[key])
-  var cell = fromTemplate('tpl-slot')
-  if (recipe) {
-    $('.slot-empty', cell).remove()
-    $('img', cell).src = recipe.img
-    $('.slot-title', cell).textContent = recipe.title
-    $('.slot-pick', cell).onclick = function () { openPicker(key) }
-    $('.slot-clear', cell).onclick = async function () { await store.setPlanSlot(key, null); pageRenderers.menu() }
-  } else {
-    $('.slot-filled', cell).remove()
-    $('.slot-empty', cell).onclick = function () { openPicker(key) }
-  }
-  return cell
+  var meal = document.createElement('div')
+  meal.className = 'meal-slot'
+  COURSES.forEach(function (course, i) {
+    var key = planKey(day, slot, course.id)
+    var label = day + ', ' + slot
+    var recipe = findRecipe(store.data.plan[key])
+    var cell = fromTemplate('tpl-slot')
+    cell.classList.add('course-slot')
+    cell.classList.toggle('is-main', i === 0)
+    cell.classList.toggle('is-empty', !recipe)
+    if (recipe) {
+      $('.slot-empty', cell).remove()
+      $('img', cell).src = recipe.img
+      var text = document.createElement('span')
+      text.className = 'course-text'
+      text.innerHTML = '<small class="course-tag"><i></i><span></span></small>'
+      $('i', text).setAttribute('data-lucide', course.icon)
+      $('.course-tag span', text).textContent = course.label
+      $('.slot-title', cell).textContent = recipe.title
+      text.append($('.slot-title', cell))
+      $('.slot-pick', cell).append(text)
+      $('.slot-pick', cell).onclick = function () { openPicker(key, course, label) }
+      $('.slot-clear', cell).setAttribute('aria-label', 'Kosongkan ' + course.label.toLowerCase())
+      $('.slot-clear', cell).onclick = async function () { await store.setPlanSlot(key, null); pageRenderers.menu() }
+    } else {
+      $('.slot-filled', cell).remove()
+      $('.slot-empty', cell).innerHTML = '<i data-lucide="plus"></i><span></span>'
+      $('.slot-empty span', cell).textContent = course.label
+      $('.slot-empty', cell).setAttribute('aria-label', 'Tambah ' + course.label.toLowerCase() + ' · ' + label)
+      $('.slot-empty', cell).onclick = function () { openPicker(key, course, label) }
+    }
+    meal.append(cell)
+  })
+  return meal
 }
 
 on('#week-prev', 'click', function () { planner.week -= 1; pageRenderers.menu() })
@@ -1536,9 +1655,11 @@ on('#make-shopping-list', 'click', function () {
   go('belanja')
 })
 
-function openPicker(key) {
+function openPicker(key, course, label) {
   planner.pickKey = key
-  $('#pick-title').textContent = 'Pilih resep · ' + key.replace('-', ', ')
+  planner.pickCourse = course
+  planner.pickLabel = label + ' · ' + course.label
+  $('#pick-title').textContent = 'Pilih ' + course.label.toLowerCase() + ' · ' + label
   $('#pick-search').value = ''
   renderPickList()
   $('#modal-pick').showModal()
@@ -1548,15 +1669,17 @@ function renderPickList() {
   var query = $('#pick-search').value.toLowerCase()
   var list = $('#pick-list')
   list.innerHTML = ''
+  var suggested = function (r) { return planner.pickCourse && planner.pickCourse.cats.indexOf(r.cat) >= 0 }
   var results = store.data.recipes.filter(function (r) { return r.title.toLowerCase().includes(query) })
+  results.sort(function (a, b) { return suggested(b) - suggested(a) })
   results.forEach(function (r) {
     var item = fromTemplate('tpl-pick-item')
     $('img', item).src = r.img
     $('.pick-name', item).textContent = r.title
-    $('.pick-sub', item).textContent = r.cat + ' · ' + r.time + ' mnt'
+    $('.pick-sub', item).textContent = (suggested(r) ? 'Disarankan · ' : '') + r.cat + ' · ' + r.time + ' mnt'
     $('button', item).onclick = async function () {
       await store.setPlanSlot(planner.pickKey, r.id)
-      await store.addActivity(currentUser.name, 'mengisi menu', planner.pickKey.replace('-', ' · '))
+      await store.addActivity(currentUser.name, 'mengisi menu', planner.pickLabel.replace(', ', ' · '))
       $('#modal-pick').close()
       pageRenderers.menu()
     }
@@ -1614,8 +1737,47 @@ function shoppingItems() {
   return Array.from(merged.values()).concat(shopping.extra)
 }
 
+/* Revisi: biaya dihitung dari harga pasar riil × jumlah bahan (dikonversi ke satuan dasar). */
+function findMarketPrice(name) {
+  var text = (name || '').toLowerCase()
+  var best = null
+  MARKET_PRICES.forEach(function (p) {
+    p.keys.forEach(function (key) {
+      var match = new RegExp('(^|[^a-z])' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z])').exec(text)
+      if (!match) return
+      var pos = match.index + match[1].length
+      if (!best || pos < best.pos || (pos === best.pos && key.length > best.len)) best = { entry: p, pos: pos, len: key.length }
+    })
+  })
+  return best ? best.entry : null
+}
+function unitAmount(p, unit) {
+  if (p.each && typeof p.each === 'object' && p.each[unit]) return p.each[unit]
+  if (UNIT_AMOUNT[unit]) return UNIT_AMOUNT[unit]
+  return typeof p.each === 'number' ? p.each : 10
+}
+function itemCost(item) {
+  var p = findMarketPrice(item.name)
+  if (!p) return { cost: (PRICE_PER_ITEM[item.cat] || 5000) * (item.cat === 'Tambahan' ? Math.max(1, Math.ceil(item.qty || 1)) : 1), estimated: true }
+  var need
+  if (!item.unit || item.unit === 'kemasan') need = (item.qty || 1) * (p.min || 1)
+  else if (item.unit === p.per) need = item.qty
+  else if (p.per === 'kg' || p.per === 'liter') need = (item.qty * unitAmount(p, item.unit)) / 1000
+  else need = (item.qty * unitAmount(p, item.unit)) / (typeof p.each === 'number' ? p.each : 1)
+  if (p.min) need = Math.ceil(need / p.min - 1e-9) * p.min
+  var cost = Math.round((need * p.price) / 100) * 100
+  return { cost: need > 0 ? Math.max(100, cost) : 0, estimated: false }
+}
+function formatRupiah(n) { return 'Rp ' + n.toLocaleString('id-ID') }
+
 pageRenderers.belanja = function () {
+  var unitSelect = $('#shop-add-unit')
+  if (unitSelect && !unitSelect.options.length) {
+    ['kemasan'].concat(UNITS).forEach(function (u) { unitSelect.append(new Option(u, u)) })
+  }
   var items = shoppingItems()
+  var costs = new Map()
+  items.forEach(function (i) { costs.set(i.key, itemCost(i)) })
   var box = $('#shop-groups')
   box.innerHTML = ''
   SHOP_GROUPS.forEach(function (group) {
@@ -1625,14 +1787,16 @@ pageRenderers.belanja = function () {
     section.className = 'panel shop-group-card'
     section.innerHTML = '<h2 class="group-title"><span></span><small></small></h2><ul class="check-list shop-compact-list"></ul>'
     $('h2 span', section).textContent = group
-    $('h2 small', section).textContent = list.length + ' barang'
+    var groupCost = list.reduce(function (sum, i) { return sum + costs.get(i.key).cost }, 0)
+    $('h2 small', section).textContent = list.length + ' barang · ' + formatRupiah(groupCost)
     list.forEach(function (i) {
       var row = fromTemplate('tpl-check-item')
       var button = $('button', row)
       button.classList.add('compact')
       button.classList.toggle('is-checked', shopping.checked.has(i.key))
       $('.check-name', row).textContent = i.name
-      $('.check-sub', row).textContent = i.from.length ? 'untuk ' + i.from.join(', ') : ''
+      var price = costs.get(i.key)
+      $('.check-sub', row).textContent = (price.estimated ? '± ' : '') + formatRupiah(price.cost) + (price.estimated ? ' (estimasi)' : '') + (i.from.length ? ' · untuk ' + i.from.join(', ') : '')
       if (i.unit) {
         $('.qty', row).textContent = Number(i.qty.toFixed(1))
         $('.unit', row).textContent = i.unit
@@ -1651,21 +1815,29 @@ pageRenderers.belanja = function () {
   $('#shop-empty').hidden = items.length > 0
 
   var done = items.filter(function (i) { return shopping.checked.has(i.key) }).length
-  var cost = items.reduce(function (sum, i) { return sum + (PRICE_PER_ITEM[i.cat] || 5000) }, 0)
+  var cost = items.reduce(function (sum, i) { return sum + costs.get(i.key).cost }, 0)
+  var remaining = items.reduce(function (sum, i) { return sum + (shopping.checked.has(i.key) ? 0 : costs.get(i.key).cost) }, 0)
+  var estimated = items.filter(function (i) { return costs.get(i.key).estimated }).length
   $('#shop-done').textContent = done
   $('#shop-total').textContent = items.length
   $('#shop-progress').style.width = (items.length ? (done / items.length) * 100 : 0) + '%'
-  $('#shop-cost').textContent = 'Rp ' + cost.toLocaleString('id-ID')
+  $('#shop-cost').textContent = formatRupiah(cost)
+  if ($('#shop-remaining')) $('#shop-remaining').textContent = 'Sisa belum dibeli: ' + formatRupiah(remaining)
+  if ($('#shop-cost-source')) $('#shop-cost-source').textContent = PRICE_SOURCE + (estimated ? ' · ' + estimated + ' barang memakai harga estimasi' : '')
   refreshIcons()
 }
 
 on('#shop-add', 'submit', function (e) {
   e.preventDefault()
   var name = e.target.elements.extra.value.trim()
+  var qty = parseFloat(String(e.target.elements.qty.value).replace(',', '.'))
+  var unit = e.target.elements.unit.value || 'kemasan'
   if (!name) return
-  shopping.extra.push({ key: 'extra-' + Date.now(), name: name, qty: 1, unit: '', cat: 'Tambahan', from: [] })
+  if (!(qty > 0)) { toast('Jumlah barang harus lebih dari 0', true); return }
+  shopping.extra.push({ key: 'extra-' + Date.now(), name: name, qty: qty, unit: unit, cat: 'Tambahan', from: [] })
   saveShoppingState()
   e.target.reset()
+  e.target.elements.unit.value = 'kemasan'
   pageRenderers.belanja()
 })
 on('#shop-share', 'click', function () {
