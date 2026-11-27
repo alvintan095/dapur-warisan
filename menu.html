@@ -8,6 +8,27 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Nunito:wght@400;500;600;700;800&display=swap" />
     <link rel="stylesheet" href="style.css" />
+    <style>
+      /* Revisi: beberapa hidangan (utama, camilan, minuman, penutup) dalam satu waktu makan */
+      .meal-slot { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; height: 100%; min-height: 80px; }
+      .meal-slot .course-slot { flex: 1 1 100%; height: auto; min-height: 0; }
+      .meal-slot .course-slot.is-empty:not(.is-main) { flex: 0 0 auto; }
+      .course-slot .slot-empty { min-height: 30px; padding: 2px 10px; border-width: 1.5px; border-radius: 999px; font-size: 12px; }
+      .course-slot .slot-empty svg.lucide { width: 13px; height: 13px; }
+      .course-slot.is-main .slot-empty { min-height: 56px; border-width: 2px; border-radius: var(--radius-sm); font-size: 14px; }
+      .course-slot .slot-filled { min-height: 0; padding: 6px; box-shadow: none; }
+      .course-slot.is-main .slot-filled { padding: 8px; box-shadow: var(--shadow); }
+      .course-slot .slot-pick { min-width: 0; gap: 10px; }
+      .course-slot .slot-pick img { width: 36px; height: 36px; border-radius: 6px; }
+      .course-slot.is-main .slot-pick img { width: 52px; height: 52px; border-radius: 8px; }
+      .course-text { display: flex; flex-direction: column; min-width: 0; }
+      .course-tag { display: flex; align-items: center; gap: 4px; font-size: 10px; line-height: 14px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); }
+      .course-tag svg.lucide { width: 12px; height: 12px; }
+      .course-slot .slot-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 13px; line-height: 17px; }
+      .course-slot.is-main .slot-title { font-size: 15px; line-height: 19px; }
+      .course-slot .slot-clear { top: -6px; right: -6px; width: 22px; height: 22px; }
+      .course-slot .slot-clear svg.lucide { width: 13px; height: 13px; }
+    </style>
     <script>
       if (localStorage.getItem('dapur-warisan-dark') === '1') document.documentElement.classList.add('dark');
       if (!localStorage.getItem('dapur-warisan-user')) location.replace('index.html');
