@@ -8,6 +8,19 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Nunito:wght@400;500;600;700;800&display=swap" />
     <link rel="stylesheet" href="style.css" />
+    <style>
+      /* Revisi: kolom jumlah & satuan pada form tambah barang */
+      #shop-add { flex-wrap: wrap; }
+      #shop-add .shop-add-name { flex: 1 1 100%; min-width: 0; }
+      #shop-add .shop-add-qty { flex: 1 1 0; min-width: 0; }
+      #shop-add .shop-add-unit { flex: 1 1 0; min-width: 0; padding-right: 8px; }
+      @media (min-width: 640px) {
+        #shop-add { flex-wrap: nowrap; }
+        #shop-add .shop-add-name { flex: 1 1 auto; }
+        #shop-add .shop-add-qty { flex: 0 0 96px; }
+        #shop-add .shop-add-unit { flex: 0 0 128px; }
+      }
+    </style>
     <script>
       if (localStorage.getItem('dapur-warisan-dark') === '1') document.documentElement.classList.add('dark');
       if (!localStorage.getItem('dapur-warisan-user')) location.replace('index.html');
@@ -52,7 +65,9 @@
               <p class="muted">Dibuat otomatis dari menu minggu ini · bahan yang sama sudah digabung</p>
 
               <form id="shop-add" class="inline-form">
-                <input name="extra" placeholder="Tambah barang lain, mis. minyak goreng" />
+                <input name="extra" class="shop-add-name" placeholder="Tambah barang lain, mis. minyak goreng" aria-label="Nama barang" required />
+                <input name="qty" class="shop-add-qty" type="number" inputmode="decimal" min="0.1" step="any" value="1" placeholder="Jumlah" aria-label="Jumlah barang" required />
+                <select name="unit" class="shop-add-unit" id="shop-add-unit" aria-label="Satuan"></select>
                 <button type="submit" class="btn btn-primary"><i data-lucide="plus"></i><span class="hide-mobile">Tambah</span></button>
               </form>
 
@@ -74,6 +89,8 @@
                 <div class="summary-cost">
                   <p>Perkiraan biaya</p>
                   <p class="summary-price" id="shop-cost">Rp 0</p>
+                  <p><small id="shop-remaining"></small></p>
+                  <p style="margin-top: 8px; line-height: 1.4"><small id="shop-cost-source"></small></p>
                 </div>
               </div>
               <div class="three-buttons">
